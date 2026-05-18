@@ -1,0 +1,3 @@
+# UFW
+
+UFW o Uncomplicated Firewall es una interfaz para tablas de ip orientada a simplificar el proceso de configuración de un firewall. Aunque las tablas de ip son una herramienta sólida y flexible, puede resultar difícil para los principiantes aprender a usarlas para configurar correctamente un firewall. Si desea comenzar a proteger su red y no está seguro de qué herramienta utilizar, UFW puede ser su mejor opción.

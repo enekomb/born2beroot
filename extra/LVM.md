@@ -1,0 +1,3 @@
+# LVM
+
+El LVM, Logical Volume Manager o Gestor de Volúmenes Lógicos de Linux, es un software que permite la implementación de RAID a partir de particiones y ofrecerlos al sistema operativo como dispositivos nuevos. Para su funcionamiento, asigna los discos a uno o más volúmenes físicos que deben estar particionados como tipo LVM. Los volúmenes de almacenamiento de LVM tienen la posibilidad de ser redimensionados y transportados dependiendo de las necesidades del usuario y utilizando las herramientas del dispositivo actualizadas.
