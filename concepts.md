@@ -63,23 +63,4 @@ it touch what is not in its profile.
 **UFW** (Uncomplicated Firewall) writes the rules of the kernel's firewall with commands that are easy to read:
 everything closed, except the ports that are needed.
 
-**Fail2ban** reads the logs and blocks for a while the addresses that keep failing the password.
-
 **cron** runs commands at certain times. Each line of the crontab says when and what.
-
-## The website
-
-**HTTP** is a conversation: the browser asks for something and the server answers. A single page needs many of these
-requests: the text, the styles, the pictures...
-
-**lighttpd** is a web server that uses little memory and processor.
-
-**PHP** runs on the server and writes the page before sending it. WordPress is made with it.
-
-**FastCGI** connects them. Instead of starting PHP for each visit, a few processes stay ready and the web server hands
-them the requests.
-
-**MariaDB** is the database, where WordPress keeps the posts and the users. It was born from MySQL and works in the
-same way.
-
-**wget** downloads files from the terminal. It is how WordPress gets to the server.

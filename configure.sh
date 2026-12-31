@@ -3,10 +3,18 @@
 set -euo pipefail
 
 SSH_PORT=4242
+PACKAGES=(openssh-server ufw sudo cron libpam-pwquality iptables iproute2)
 PASSWORD_RULES="retry=3 minlen=10 ucredit=-1 lcredit=-1 dcredit=-1 maxrepeat=3 reject_username difok=7 enforce_for_root"
 
 user=${1:?Usage: sudo bash configure.sh <user>}
 cd "$(dirname "$0")"
+
+install_packages() {
+    if ! dpkg --status "${PACKAGES[@]}" > /dev/null 2>&1; then
+        apt-get update
+        DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends "${PACKAGES[@]}"
+    fi
+}
 
 name_the_machine() {
     echo "${user}42" > /etc/hostname
@@ -41,6 +49,10 @@ leave_a_single_door() {
 
 demand_good_passwords() {
     sed -i "s/pam_pwquality.so.*/pam_pwquality.so $PASSWORD_RULES/" /etc/pam.d/common-password
+    if ! grep -q "pam_pwquality.so $PASSWORD_RULES" /etc/pam.d/common-password; then
+        echo "The rules for the passwords could not be written." >&2
+        exit 1
+    fi
     sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS 30/
             s/^PASS_MIN_DAYS.*/PASS_MIN_DAYS 2/
             s/^PASS_WARN_AGE.*/PASS_WARN_AGE 7/' /etc/login.defs
@@ -60,6 +72,7 @@ let_the_machine_speak() {
     install --mode=644 config/monitoring.cron /etc/cron.d/monitoring
 }
 
+install_packages
 name_the_machine
 create_groups
 leave_a_single_door

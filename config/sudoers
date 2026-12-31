@@ -1,6 +1,6 @@
 # Goes in /etc/sudoers.d/42: three attempts, a real terminal, and everything written down.
 Defaults passwd_tries=3
-Defaults badpass_message="Contraseña incorrecta. Vuelve a intentarlo."
+Defaults badpass_message="Wrong password. Try again."
 Defaults logfile="/var/log/sudo/sudo.log"
 Defaults log_input,log_output
 Defaults iolog_dir="/var/log/sudo"

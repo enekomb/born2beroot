@@ -37,7 +37,7 @@ uses_logical_volumes() {
 }
 
 count_tcp_connections() {
-    awk '/^TCP:/ {print $3}' /proc/net/sockstat
+    ss --no-header --tcp state established | wc -l
 }
 
 describe_network() {
