@@ -34,7 +34,7 @@ write_firewall_rules() {
         for tool in iptables ip6tables; do update-alternatives --set "$tool" "/usr/sbin/$tool-legacy"; done
     fi
     ufw default deny incoming
-    ufw allow "$SSH_PORT"
+    ufw limit "$SSH_PORT/tcp" # Six attempts in 30 seconds, and that address has to wait.
     for tool in iptables ip6tables; do update-alternatives --auto "$tool"; done
 }
 

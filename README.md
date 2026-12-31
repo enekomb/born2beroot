@@ -36,7 +36,8 @@ vda                       12G disk
 
 ### 2. Leave a single door
 
-SSH listens on 4242 instead of 22 and does not let `root` in, not even with the right password. The firewall rejects everything else.
+SSH listens on 4242 instead of 22 and does not let `root` in, not even with the right password. The firewall rejects everything else,
+and whoever tries six times in 30 seconds has to wait.
 
 ```console
 $ sudo ufw status verbose
@@ -44,7 +45,7 @@ Status: active
 Default: deny (incoming), allow (outgoing), disabled (routed)
 
 To                         Action      From
-4242                       ALLOW IN    Anywhere
+4242/tcp                   LIMIT IN    Anywhere
 
 $ sudo sshd -T | grep -E '^(port|permitrootlogin)'
 port 4242
