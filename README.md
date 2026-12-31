@@ -1,52 +1,51 @@
-# born2beroot — Linux Server Setup
+# Born2beroot
 
-> 42 Urduliz — Common Core project
+**A Debian server installed by hand and locked with a key.**
 
-A system administration project: configure a secure Debian virtual machine from scratch following strict security policies.
+42 Urduliz · January 2023 · Solo · Debian, LVM, LUKS, UFW, SSH, cron
+
+![The monitoring script telling the state of the server](.github/cover.webp)
+
+## The brief
+
+You get an empty machine and a page of rules. No desktop, no “next, next”: you install a server, divide the disk by hand, encrypt it
+and close everything that is not needed. On evaluation day they ask you about every decision.
+
+## How it is built, step by step
+
+1. **Divide the disk.** A small partition to boot and the rest encrypted with LUKS. Inside, seven LVM volumes: system, users, logs,
+   temporary files… If one fills up it does not drag the others down, and they can grow without reinstalling.
+2. **Leave a single door.** SSH listens on 4242 instead of 22 and does not let `root` in. The firewall rejects everything else.
+3. **Demand good passwords.** At least ten characters, with an uppercase letter, a lowercase one and a number, without the user's
+   name, and they expire after 30 days. The rule applies to `root` too.
+4. **Watch whoever is in charge.** `sudo` gives three attempts, requires a real terminal and writes down every command.
+5. **Let the machine speak.** `monitoring.sh` gathers processor, memory, disk, connections and uses of `sudo`, and `cron` shows it on
+   every screen every 10 minutes.
+
+As an extra, a website with lighttpd, PHP, MariaDB and WordPress, and Fail2ban to block whoever keeps failing the password.
+
+> My home server starts from the same ideas: a firewall, a single door and everything kept apart, so that one failure does not drag
+> the rest down.
+
+## Try it
+
+This project is a whole machine, with its encrypted disk, so there is nothing to compile. You can build the same one in
+[VirtualBox](https://www.virtualbox.org/), on Windows, macOS or Linux, following the guide:
+
+- [Installation, step by step](docs/installation.md), with 184 screenshots
+- [What each piece is and why it is there](docs/concepts.md)
+
+## What is here
+
+```
+monitoring.sh          The state of the server, in every open terminal
+docs/installation.md   The guide
+docs/concepts.md       The answers for evaluation day
+screenshots/           One folder for each step
+```
 
 ---
 
-## What Was Configured
+After handing it in I have gone over it with the help of AI (Claude Code). If you are at 42, read it to understand it, but write your own: that is what the project is for.
 
-- **OS**: Debian (latest stable)
-- **Partitioning**: LVM with encrypted partitions
-- **SSH**: Custom port, root login disabled
-- **Firewall**: UFW — only necessary ports open
-- **sudo**: Custom group, limited TTY, full command logging
-- **Password policy**: expiry, complexity, retries
-- **Monitoring script**: broadcasts system info every 10 min via cron
-
-## Monitoring Script
-
-`monitoring.sh` displays at login:
-- Architecture & kernel version
-- CPU physical/virtual count
-- RAM & disk usage
-- CPU load, last boot, LVM status
-- Active connections, logged-in users
-- Network (IP + MAC)
-- sudo command count
-
-## Skills
-
-`Linux` `Debian` `System Administration` `Security` `LVM` `SSH` `UFW` `cron` `bash`
-
----
-
-## Academic Integrity
-
-This repository is shared for **educational and portfolio purposes only**.
-
-**For 42 students:**
-- Do not copy this code for your own project submissions
-- Use it as a reference to understand concepts and approaches
-- Write your own original solution — that is the only way to actually learn
-
-*42's core values are learning through practice, peer collaboration, and genuine problem-solving.*
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE) for details.
-Copyright (c) 2026 Eneko Muñoz Bordona
+[MIT](LICENSE) · Eneko Muñoz Bordona
