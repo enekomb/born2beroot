@@ -1,6 +1,5 @@
 #!/bin/bash
-# Shows the state of the server in every open terminal. cron runs it every 10 minutes:
-#   */10 * * * * bash /root/monitoring.sh
+# Shows the state of the server in every open terminal. cron runs it every 10 minutes.
 
 SUDO_LOG=/var/log/sudo/sudo.log
 

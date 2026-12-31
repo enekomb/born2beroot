@@ -1,0 +1,2 @@
+# Goes in /etc/cron.d/monitoring.
+*/10 * * * * root /usr/local/bin/monitoring.sh
