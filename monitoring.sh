@@ -1,46 +1,64 @@
 #!/bin/bash
-#Arquitecture
-arch=$(uname -srvmo)
-#CPU Physical
-CPUp=$(lscpu | awk 'NR==5 {print $2}')
-#Virtual CPU
-CPUv=$(lscpu | grep Socket\(s\) | awk '{print $2}')
-#CPU Usage
-CPUu=$(top -bn1 | grep '^%Cpu' | cut -c 9- | xargs | awk '{printf("%1.f%%"), $2 + $4}')
-#Memory Usage
-MemT=$(free -h | grep Mem | awk '{print $2}')
-MemU=$(free -h | grep Mem | awk '{print $3}')
-Memp=$(free -k | grep Mem | awk '{printf("%.2f%%"), $3 / $2 * 100}')
-#Disk Usage
-DiskT=$(df -h --total | grep total | awk '{print $2}')
-DiskU=$(df -h --total | grep total | awk '{print $3}')
-DiskP=$(df -h --total | grep total | awk '{print $5}')
-#Last Boot
-Boot=$(who -b  | awk '{print($3 " "$4)}')
-#LVM
-isLVM=$(if [ $(lsblk | grep lvm | wc -l) -eq 0 ]; then echo no; else echo yes; fi)
-#TCP Conenctions
-TCP=$(grep TCP /proc/net/sockstat | awk '{print $3}')
-#User Log
-User=$(who | wc -l)
-#Network IP
-IP=$(hostname -I | awk '{print $1}')
-MAC=$(ip link show | grep link/ether | awk '{print $2}')
-#Sudo
-Sudo=$(cat  /var/log/sudo/sudo.log | grep USER | wc | awk '{printf "%s\n", $1}')
+# Shows the state of the server in every open terminal. cron runs it every 10 minutes:
+#   */10 * * * * bash /root/monitoring.sh
 
-wall "	
-	Arquitecture	: $arch
-	CPU Physical	: $CPUp
-	Virtual CPU	: $CPUv
-	CPU Usage	: $CPUu
-	Memory Usage	: $MemU/${MemT} ($Memp)
-	Disk Usage	: $DiskU/${DiskT} ($DiskP)
-	Last Boot	: $Boot
-	LVM Use		: $isLVM
-	TCP Conenctions	: $TCP Established
-	User Log	: $User
-	Network		: IP $IP ($MAC)
-	Sudo		: $Sudo
+SUDO_LOG=/var/log/sudo/sudo.log
 
-	"
+count_physical_processors() {
+    grep "physical id" /proc/cpuinfo | sort -u | wc -l
+}
+
+# The time spent on programs plus the time spent on the kernel.
+measure_processor_usage() {
+    LC_ALL=C top -bn1 | tr ',' ' ' | awk '/^%Cpu/ {
+        for (field = 2; field <= NF; field++)
+            if ($field == "us" || $field == "sy")
+                usage += $(field - 1)
+        printf("%.0f%%", usage)
+    }'
+}
+
+describe_memory() {
+    local used total percentage
+    read -r used total < <(LC_ALL=C free -h | awk '/^Mem:/ {print $3, $2}')
+    percentage=$(LC_ALL=C free -k | awk '/^Mem:/ {printf("%.2f%%", $3 / $2 * 100)}')
+    echo "$used/$total ($percentage)"
+}
+
+describe_disks() {
+    df -h --total | awk '/^total/ {print $3 "/" $2 " (" $5 ")"}'
+}
+
+uses_logical_volumes() {
+    if lsblk --output TYPE | grep -q lvm; then
+        echo yes
+    else
+        echo no
+    fi
+}
+
+count_tcp_connections() {
+    awk '/^TCP:/ {print $3}' /proc/net/sockstat
+}
+
+describe_network() {
+    local ip_address mac_address
+    ip_address=$(hostname -I | awk '{print $1}')
+    mac_address=$(ip link show | awk '/link\/ether/ {print $2; exit}')
+    echo "IP $ip_address ($mac_address)"
+}
+
+wall "
+	Architecture	: $(uname -srm)
+	CPU Physical	: $(count_physical_processors)
+	Virtual CPU	: $(nproc)
+	CPU Usage	: $(measure_processor_usage)
+	Memory Usage	: $(describe_memory)
+	Disk Usage	: $(describe_disks)
+	Last Boot	: $(who -b | awk '{print $3, $4}')
+	LVM Use		: $(uses_logical_volumes)
+	TCP Connections	: $(count_tcp_connections) Established
+	User Log	: $(who | wc -l)
+	Network		: $(describe_network)
+	Sudo		: $(grep -c USER "$SUDO_LOG")
+"
